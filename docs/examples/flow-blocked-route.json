@@ -1,0 +1,20 @@
+{
+  "version": 4,
+  "nodes": [
+    { "id": "start", "kind": "Start", "title": "开始检测" },
+    { "id": "decision", "kind": "Decision", "title": "检测是否合格", "key": "inspection.passed" },
+    { "id": "end", "kind": "End", "title": "检测完成" },
+    { "id": "fault", "kind": "Action", "title": "处理异常", "key": "inspection.run" }
+  ],
+  "connections": [
+    { "from": "start", "output": "Next", "to": "decision" },
+    { "from": "decision", "output": "WhenTrue", "to": "end" },
+    { "from": "decision", "output": "WhenFalse", "to": "fault" }
+  ],
+  "layout": [
+    { "id": "start", "x": 48, "y": 127 },
+    { "id": "decision", "x": 267, "y": 127 },
+    { "id": "end", "x": 565, "y": 42 },
+    { "id": "fault", "x": 513, "y": 212 }
+  ]
+}

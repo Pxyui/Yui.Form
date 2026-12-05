@@ -1,0 +1,505 @@
+# 逐控件 C# 示例
+
+以下示例使用 Y 前缀的控件类型。安装、命名空间和窗体添加方式见 [使用手册](UserGuide.md)。流程编辑与树表格各有独立章节。
+
+## 用字典接入数据
+
+```csharp
+using System.Collections.Generic;
+
+yuiSelectBox1.SetOptions(new Dictionary<string, string> { ["auto"] = "自动" });
+yuiKeyValueList1.SetValues(new Dictionary<string, decimal> { ["压力"] = 42.6m });
+yuiIoMonitor1.UpdateStates(new Dictionary<string, bool> { ["X001"] = true });
+yuiTrendChart1.AppendSamples(sampleTime, new Dictionary<string, double> { ["pressure"] = 42.6 });
+```
+
+先定义 I/O 地址和趋势曲线键。批量更新在 UI 线程执行，搜索或分组隐藏的点位仍会保留更新后的值。
+
+## 窗体与基础控件
+
+### YForm
+
+![YForm 主题窗体](images/controls/YForm.png)
+
+**主题窗体**。用 `YThemeMode` 切换主题，子控件会自动更新配色。将示例窗体传给 WinForms 的 `Application.Run`，或在现有窗体中继承 `YForm`。
+
+```csharp
+var control = new YForm { Text = "设备监控", YThemeMode = YuiThemeMode.Dark };
+control.Controls.Add(new YButton { Text = "打开监控", Location = new Point(24, 64) });
+control.Controls.Add(new Label
+{
+    Text = "设备监控", Location = new Point(24, 24), AutoSize = true
+});
+```
+
+### YCard
+
+![YCard 圆角卡片](images/controls/YCard.png)
+
+**圆角卡片**。用 `Padding` 设置内容留白，卡片内可放 WinForms 原生控件或 Yui.Forms 控件。`YAspectRatio` 可约束停靠填充的内容。
+
+```csharp
+var control = new YCard { YRadius = 16, YShowBorder = true, Padding = new Padding(16) };
+control.Controls.Add(new Label { Dock = DockStyle.Top, Text = "检测概况" });
+control.Controls.Add(new Label { Dock = DockStyle.Bottom, Text = "本班已完成 128 片" });
+```
+
+### YButton
+
+![YButton 样式按钮](images/controls/YButton.png)
+
+**样式按钮**。用 `YVariant` 设置按钮外观，业务操作通过原生 `Click` 事件接入。
+
+```csharp
+var control = new YButton { Text = "保存设置", YVariant = YuiButtonVariant.Primary };
+control.Click += (_, _) => MessageBox.Show("设置已保存");
+```
+
+### YTextBox
+
+![YTextBox 文本输入](images/controls/YTextBox.png)
+
+**文本输入**。可用 `YInputState` 表示警告或错误，通过原生 `Text` 和 `TextChanged` 读取或监听输入。
+
+```csharp
+var control = new YTextBox
+{
+    YVariant = YuiInputVariant.Outlined, PlaceholderText = "输入设备地址",
+    Text = "192.168.1.10"
+};
+```
+
+### YSwitch
+
+![YSwitch 开关](images/controls/YSwitch.png)
+
+**开关**。用 `Checked` 读取或设置开关状态，用 `CheckedChanged` 监听变化。
+
+```csharp
+var control = new YSwitch { Text = "启用日志", Checked = true };
+control.CheckedChanged += (_, _) => System.Diagnostics.Debug.WriteLine(control.Checked);
+```
+
+### YStatusBadge
+
+![YStatusBadge 状态徽标](images/controls/YStatusBadge.png)
+
+**状态徽标**。同时设置文字和状态色，可用 `YTone` 在正常、警告、故障等样式间切换。
+
+```csharp
+var control = new YStatusBadge { Text = "设备在线", YTone = YuiStatusTone.Success };
+```
+
+### YNumericUpDown
+
+![YNumericUpDown 数值输入](images/controls/YNumericUpDown.png)
+
+**数值输入**。用原生 `Minimum`、`Maximum` 和 `Increment` 设置范围与步长，业务值从 `Value` 获取。
+
+```csharp
+var control = new YNumericUpDown
+{
+    Minimum = 50, Maximum = 5000, Increment = 50, Value = 500
+};
+```
+
+### YSelectBox
+
+![YSelectBox 键值选择框](images/controls/YSelectBox.png)
+
+**键值选择框**。显示文字可以改名或翻译。通过 `SelectedKey` 将稳定键交给业务代码。
+
+```csharp
+var control = new YSelectBox();
+control.SetItems(new[]
+{
+    new YuiSelectItem("auto", "自动模式"), new YuiSelectItem("manual", "手动模式")
+});
+control.SelectedKey = "auto";
+```
+
+### YSearchBox
+
+![YSearchBox 搜索输入](images/controls/YSearchBox.png)
+
+**搜索输入**。`TextChanged` 适合即时筛选，`SearchRequested` 在输入区按 Enter 时触发。
+
+```csharp
+var control = new YSearchBox { YPlaceholderText = "搜索地址或名称", Text = "PLC-01" };
+control.SearchRequested += (_, _) => System.Diagnostics.Debug.WriteLine(control.Text);
+```
+
+### YProgressBar
+
+![YProgressBar 工序进度条](images/controls/YProgressBar.png)
+
+**工序进度条**。进度范围为 0 到 100。`Text` 可显示工序名，用 `YShowPercentage` 控制百分比。
+
+```csharp
+var control = new YProgressBar { Text = "光学检测", YValue = 64, YShowPercentage = true };
+```
+
+## 数据展示与筛选
+
+### YDataGridView
+
+![YDataGridView 数据表格](images/controls/YDataGridView.png)
+
+**数据表格**。按标准 `DataGridView` 的方式绑定数据或添加行。可用 `YHoverBackColor` 和 `YSelectedBackColor` 分别设置悬停色和选中色。
+
+```csharp
+var control = new YDataGridView { YHighlightHoveredRow = true };
+control.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+control.Columns.Add("device", "设备");
+control.Columns.Add("status", "状态");
+control.Rows.Add("PLC-01", "在线");
+control.Rows.Add("PLC-02", "待检查");
+control.Rows.Add("VISION-01", "在线");
+```
+
+按业务键绑定选择时，可使用 `YTreeGrid.SelectedNodeId`、`YIoMonitor.SelectedAddress`、`YStepTimeline.SelectedStepId`、`YInterlockPanel.SelectedConditionId`、`YRecipeCompare.SelectedDifferenceKey`、`YLoadPortMap.SelectedSlotAddress` 和 `YHexView.SelectedFrameNumber`。这些属性支持 WinForms 的 `OnPropertyChanged` 双向绑定，设为 `null` 可清除选择。
+
+### YPager
+
+![YPager 分页条](images/controls/YPager.png)
+
+**分页条**。在 `PageChanged` 中读取 `FirstItemIndex` 和 `YPageSize`，从内存或数据源取当前页。
+
+```csharp
+var control = new YPager { YPageSizeText = "每页行数", YTotalItems = 126 };
+control.SetPageSizes(10, 25, 50);
+control.YPageSize = 25;
+```
+
+### YDateRangePicker
+
+![YDateRangePicker 日期区间](images/controls/YDateRangePicker.png)
+
+**日期区间**。用 `ApplyPreset` 选择快捷时段，或监听 `RangeChanged` 以提交控件上选定的时段。
+
+```csharp
+var control = new YDateRangePicker
+{
+    YStartText = "开始", YEndText = "结束", YApplyText = "应用"
+};
+control.SetPresetText(YuiDateRangePreset.Last24Hours, "最近 24 小时");
+control.ApplyPreset(YuiDateRangePreset.Last24Hours);
+```
+
+### YKeyValueList
+
+![YKeyValueList 键值详情列表](images/controls/YKeyValueList.png)
+
+**键值详情列表**。`SetItems` 按顺序替换整份详情，名称、值和单位可分别提供。
+
+```csharp
+var control = new YKeyValueList();
+control.SetItems(new[]
+{
+    new YuiKeyValueItem("腔体压力", "42.6", "kPa"),
+    new YuiKeyValueItem("采样间隔", "500", "ms"),
+    new YuiKeyValueItem("当前配方", "标准配方")
+});
+```
+
+### YParameterEditor
+
+![YParameterEditor 参数编辑器](images/controls/YParameterEditor.png)
+
+**参数编辑器**。`SetFields` 定义表单。用 `TryGetChanges` 校验草稿并获取差异，由业务代码确认后调用 `AcceptChanges` 更新基线。
+
+```csharp
+var control = new YParameterEditor();
+control.SetFields(new[]
+{
+    YuiParameterField.Number("interval", "采样间隔", 500m, 50m, 5000m, unit: "ms"),
+    YuiParameterField.Text("recipe", "配方名称", "标准配方", required: true),
+    YuiParameterField.Toggle("logging", "记录日志", true)
+});
+```
+
+### YRecipeCompare
+
+![YRecipeCompare 配方差异](images/controls/YRecipeCompare.png)
+
+**配方差异**。`SetRecipes` 比较字段键、类型和单位匹配的两份配方，也可用 `SetChanges` 展示参数编辑器的待应用改动。
+
+```csharp
+var control = new YRecipeCompare();
+control.SetHeadings("参数", "原值", "新值", "单位");
+control.SetRecipes(
+    new[] { YuiParameterField.Number("interval", "采样间隔", 500m, 50m, 5000m, unit: "ms") },
+    new[] { YuiParameterField.Number("interval", "采样间隔", 750m, 50m, 5000m, unit: "ms") });
+```
+
+## 报警与通讯工序
+
+### YAlarmList
+
+![YAlarmList 报警列表](images/controls/YAlarmList.png)
+
+**报警列表**。用 `SetAlarms` 提交报警快照。可用 `SetFilter` 筛选，或用 `AttachPager` 连接独立分页条。设备历史库可用 `YuiAlarmPaging` 接收日期、等级、来源、确认状态和页码，然后提交当页记录和匹配总数。外部记录需提供稳定 ID，查询完成后在 WinForms UI 线程回传结果。
+
+```csharp
+var control = new YAlarmList();
+control.SetAlarms(new[]
+{
+    new YuiAlarm(DateTimeOffset.Now, YuiSeverity.Warning, "PLC-01", "气压低于设定值"),
+    new YuiAlarm(DateTimeOffset.Now, YuiSeverity.Info, "VISION", "相机已就绪", acknowledged: true)
+});
+```
+
+### YLogView
+
+![YLogView 运行日志](images/controls/YLogView.png)
+
+**运行日志**。连续采集可用 `AppendBatch` 批量追加。日志达到 `YMaxEntries` 后会从最早一条开始淘汰。
+
+如果日志格式固定，应用可按当前字体和 DPI 计算最长行的宽度，再给 WinForms `HorizontalExtent` 设置相应像素值。这样批量淘汰时可跳过自动测量。消息长度浮动时可使用默认的自动宽度。批量新增和淘汰的消息都短于当前滚动范围时，控件会复用已测得的宽度。
+
+```csharp
+var control = new YLogView { YMaxEntries = 500 };
+control.Append("PLC-01 已建立连接");
+control.Append("采样任务启动");
+control.Append("接收响应超时", YuiSeverity.Warning);
+```
+
+以下示例适用于格式固定、最长行已知的采集日志。测量文本要包含 `AppendBatch` 添加的时间戳、级别和空格，并按应用允许的最长内容取样。字体和显示器 DPI 变化时重新测量。
+
+```csharp
+var log = new YLogView { YMaxEntries = 2000 };
+
+void UpdateLogWidth(object? sender, EventArgs e)
+{
+    if (!log.IsHandleCreated) return;
+
+    const string widestRow = "23:59:59.999  [ERROR]  PLC-10  Simulated log 88888888";
+    using var device = log.CreateGraphics();
+    log.HorizontalExtent = TextRenderer.MeasureText(device, widestRow, log.Font, Size.Empty,
+        TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix).Width;
+}
+
+log.HandleCreated += UpdateLogWidth;
+log.FontChanged += UpdateLogWidth;
+log.DpiChangedAfterParent += UpdateLogWidth;
+```
+
+### YConnectionStatus
+
+![YConnectionStatus 连接状态](images/controls/YConnectionStatus.png)
+
+**连接状态**。用 `SetState` 设置连接反馈和最后收包时间，或绑定 `ReportedStatus`。达到 `YStaleAfter` 后，在线状态会显示为过期。
+
+```csharp
+var control = new YConnectionStatus { YStaleAfter = TimeSpan.FromSeconds(10) };
+control.SetStateText(YuiConnectionState.Online, "在线");
+control.SetState(YuiConnectionState.Online, DateTimeOffset.Now, "PLC-01");
+```
+
+### YHexView
+
+![YHexView 十六进制报文](images/controls/YHexView.png)
+
+**十六进制报文**。追加原始收发字节后，可按报文序号或字节偏移定位，使用 `GetSelectedHex` 取出选中帧。
+
+```csharp
+var control = new YHexView { YMaxFrames = 256 };
+control.TryAppendReceived(new byte[] { 0x01, 0x03, 0x04, 0x00, 0x2A, 0x00, 0x64 }, "读取响应");
+```
+
+### YReplayTimeline
+
+将按时间升序排列的记录时间传给 `SetTimeline`。应用可以使用 `SelectedIndex` 主动定位，也可以监听 `SelectedIndexChanged`，把 `SelectedTime` 同步给趋势图或事件列表。
+
+```csharp
+var timeline = new YReplayTimeline { Dock = DockStyle.Top };
+timeline.SetTimeline(orderedTimestamps);
+timeline.SelectedIndexChanged += (_, _) => ShowRecord(timeline.SelectedIndex);
+```
+
+需要回放时，应用在 `PlaybackRequested` 中启动或暂停自己的计时器，并通过 `IsPlaying` 更新按钮。实时监控的暂停回看可设置 `YShowPlayback = false`，保留定位与前后步进。
+
+可在 `SetTimeline` 之后调用 `SetMarkers` 添加报警或通讯标记。相同记录序号的事件会合并显示。点击单个标记可直接跳转，点击密集标记会打开可滚动的事件列表，显示附近事件的类别、时间和记录序号。时间滑块聚焦后也可按 Ctrl 加左右方向键逐个定位事件。更换记录会清除上一份记录的标记。
+
+### YStepTimeline
+
+![YStepTimeline 工序步骤](images/controls/YStepTimeline.png)
+
+**工序步骤**。用稳定 ID 组织步骤。通过 `TryUpdateStep` 更新单步状态，或按 ID 定位。
+
+```csharp
+var control = new YStepTimeline();
+control.SetHeadings("序号", "工序", "状态");
+control.SetStateText(YuiStepState.Completed, "完成");
+control.SetStateText(YuiStepState.Running, "执行中");
+control.SetStateText(YuiStepState.Queued, "排队中");
+control.SetSteps(new[]
+{
+    new YuiStep("load", "载具上料", YuiStepState.Completed),
+    new YuiStep("inspect", "视觉检测", YuiStepState.Running, "正在采集图像"),
+    new YuiStep("sort", "结果分类")
+});
+```
+
+### YInterlockPanel
+
+![YInterlockPanel 联锁状态面板](images/controls/YInterlockPanel.png)
+
+**联锁状态面板**。显示设备控制器或应用已经得出的联锁状态和原因，可用 `AttentionCount` 汇总需关注的项目。
+
+```csharp
+var control = new YInterlockPanel();
+control.SetHeadings("联锁条件", "状态", "原因");
+control.SetStateText(YuiInterlockState.Blocked, "阻塞");
+control.SetStateText(YuiInterlockState.Satisfied, "满足");
+control.SetConditions(new[]
+{
+    new YuiInterlockCondition("guard", "防护门", YuiInterlockState.Blocked, "门未闭合"),
+    new YuiInterlockCondition("vision", "相机联机", YuiInterlockState.Satisfied)
+});
+```
+
+## 上位机状态与料槽
+
+### YAxisView
+
+![YAxisView 轴位置视图](images/controls/YAxisView.png)
+
+**轴位置视图**。用 `SetTravelRange` 设置行程，通过 `ReportedPosition` 绑定设备回传，或直接给 `YPosition` 赋值。`AnimateTo` 可用于演示画面的伸缩动画。
+
+```csharp
+var control = new YAxisView { YAxisName = "Z 顶针", YUnit = "mm", YShowBorder = true };
+control.SetTravelRange(0, 12);
+control.YPosition = 7.5;
+```
+
+### YSlotMap
+
+![YSlotMap 单载具槽位图](images/controls/YSlotMap.png)
+
+**单载具槽位图**。用 `YColumnCount` 设置网格列数，或将 `YLayoutMode` 设为 `Vertical`。槽位从 1 开始，`SlotInvoked` 在每次激活时触发。
+
+```csharp
+var control = new YSlotMap { YSlotCount = 6, YColumnCount = 3 };
+control.SetStatusCaption(YuiSlotStatus.Ready, "就绪");
+control.SetStatusCaption(YuiSlotStatus.Processing, "处理中");
+control.SetStatusCaption(YuiSlotStatus.Completed, "完成");
+control.SetStatusCaption(YuiSlotStatus.Empty, "空");
+control.SetSlotStatus(1, YuiSlotStatus.Ready);
+control.SetSlotStatus(2, YuiSlotStatus.Processing);
+control.SetSlotStatus(3, YuiSlotStatus.Completed);
+```
+
+### YLoadPortMap
+
+![YLoadPortMap 竖向多联 LP](images/controls/YLoadPortMap.png)
+
+**竖向多联 LP**。用 `YPortCount` 设置并排联数。`SetPortSlotCount` 可覆盖某联的槽数，`SetSlot` 可写入单槽状态和 Wafer ID。
+
+```csharp
+var control = new YLoadPortMap
+{
+    YPortCount = 2, YSlotCount = 5, YDisplayMode = YuiSlotDisplayMode.NumberAndWaferId
+};
+control.SetPortTitle(1, "LP-01");
+control.SetPortTitle(2, "LP-02");
+control.SetSlot(1, 5, YuiSlotStatus.Ready, "WF-01-005");
+control.SetSlot(1, 3, YuiSlotStatus.Processing, "WF-01-003");
+control.SetSlot(2, 4, YuiSlotStatus.Completed, "WF-02-004");
+control.SelectSlot(2, 4);
+```
+
+### YTrendChart
+
+![YTrendChart 实时趋势](images/controls/YTrendChart.png)
+
+**实时趋势**。用 `SetSeries` 定义曲线后，按时间顺序追加数据。用 `null` 表示缺测，可暂停画面回看并用游标读取样本。
+
+```csharp
+var control = new YTrendChart { YTimeWindow = TimeSpan.FromSeconds(30) };
+control.SetSeries(new YuiTrendSeries("pressure", "腔体压力"));
+var start = DateTimeOffset.Now.AddSeconds(-21);
+double[] samples = { 40.8, 41.0, 41.5, 40.9, 42.6, 41.8, 42.0, 43.2 };
+for (int i = 0; i < samples.Length; i++)
+    control.Append("pressure", start.AddSeconds(i * 3), samples[i]);
+```
+
+### YIoMonitor
+
+![YIoMonitor I/O 监视](images/controls/YIoMonitor.png)
+
+**I/O 监视**。以地址读取或更新点位。状态为 `true`、`false` 或 `null`，对应开启、关闭和未知。
+
+```csharp
+var control = new YIoMonitor();
+control.SetHeadings("地址", "信号", "方向", "状态");
+control.SetStateLabels("开启", "关闭", "未知");
+control.SetPoints(new[]
+{
+    new YuiIoPoint("X01", "上料请求", YuiIoDirection.Input, true),
+    new YuiIoPoint("X02", "托盘到位", YuiIoDirection.Input, null),
+    new YuiIoPoint("Y01", "电磁阀", YuiIoDirection.Output, false)
+});
+```
+
+### YTowerLight
+
+![YTowerLight 三色塔灯](images/controls/YTowerLight.png)
+
+可绑定 `Lights`，类型为 `(bool? Red, bool? Amber, bool? Green)`。绑定值和 `SetLights` 都以整组灯态更新。
+
+**三色塔灯**。用三路独立反馈更新红、黄、绿灯。每路传 `null` 表示反馈未知。
+
+```csharp
+var control = new YTowerLight();
+control.SetLabels("故障", "注意", "运行");
+control.SetStateLabels("亮", "灭", "未知");
+control.SetLights(red: false, amber: null, green: true);
+```
+
+### YRobotArmView
+
+**手臂取放片**。将 `YWaferView` 放入手臂控件，晶圆会跟随承片位。手臂角度和伸展量由应用传入，晶圆可独立显示自己的缺口角度。空手状态会隐藏晶圆，并可显示承片位轮廓。
+
+```csharp
+var arm = new YRobotArmView { Dock = DockStyle.Fill };
+var wafer = new YWaferView { YPadding = new Padding(2) };
+arm.Controls.Add(wafer);
+
+// 在 UI 线程上根据设备反馈更新显示。
+arm.SetPose(degrees: 90, reach: 0.75);
+wafer.YRotationAngle = 15;
+arm.YHasWafer = true;
+```
+
+在 WinForms 设计器中可将晶圆直接拖入手臂容器。用 `YMechanism` 选择伸缩式、SCARA 或蛙腿式。启用 `YDualArm` 后，第二臂可独立设置机构、姿态和承片状态。
+
+```csharp
+var secondWafer = new YWaferView();
+arm.Controls.Add(secondWafer);
+arm.YSecondaryWafer = secondWafer;
+arm.YMechanism = YRobotArmMechanism.Scara;
+arm.YSecondaryMechanism = YRobotArmMechanism.FrogLeg;
+arm.YDualArm = true;
+arm.SetStates(
+    new YRobotArmState(degrees: 90, reach: 0.75, hasWafer: false),
+    new YRobotArmState(degrees: 270, reach: 0.6, hasWafer: true));
+```
+
+第一臂使用未分配给第二臂的第一个晶圆子控件。设计器里通过 `YSecondaryWafer` 指定第二臂的晶圆子控件，下拉列表只列出当前机器人里的晶圆。同一次采样包含两臂的姿态和承片反馈时，在 UI 线程调用 `SetStates`。任一臂的姿态无效时，控件保留两臂的上一帧。仅更新姿态时可调用 `SetPoses`。四个角度和伸展属性都支持 WinForms 数据绑定，并提供对应的 `Changed` 事件。关闭双臂显示会保留第二臂的配置和承片状态。Demo 的「双臂有片预览」可检查两片晶圆是否同时显示，在其中打开「重叠预览」可检查承片位提示。选择执行手臂后可用「连续预览」观察取片、缩回转向和放片。两条手臂都使用 0° 朝上、顺时针为正的角度约定。应用可以独立设置每片晶圆的缺口方向。
+
+### YWaferView
+
+![YWaferView 晶圆视图](images/controls/YWaferView.png)
+
+**晶圆视图**。默认显示缺口。角度 0° 朝上，正值顺时针旋转，缺口跟随晶圆转动。将设备回传的角度在 UI 线程赋给 `YRotationAngle` 即可更新画面。
+
+```csharp
+var control = new YWaferView
+{
+    YWaferColor = Color.LightSteelBlue,
+    YShowNotch = true,
+    YNotchAngle = 0,
+    YRotationAngle = 90
+};
+```

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<yuiReplay version="1">
+  <sample time="2026-12-01T16:00:04.500+08:00"
+          pressure="42.5" pressureReady="true" carrierPresent="true" interlock="Satisfied" reason="压力反馈已恢复">
+    <slot port="1" number="1" status="Completed" waferId="WF-0101" />
+    <slot port="2" number="2" status="Ready" waferId="WF-0202" />
+  </sample>
+  <sample time="2026-12-01T16:00:00+08:00"
+          pressure="39.5" pressureReady="true" carrierPresent="true" interlock="Satisfied" reason="压力反馈正常">
+    <slot port="1" number="1" status="Processing" waferId="WF-0101" />
+    <slot port="2" number="2" status="Ready" waferId="WF-0202" />
+  </sample>
+  <alarm time="2026-12-01T16:00:01.350+08:00"
+         severity="Error" source="PLC-201" message="压力反馈中断，联锁阻塞" id="A01" />
+  <sample time="2026-12-01T16:00:01.100+08:00"
+          carrierPresent="true" interlock="Blocked" reason="等待压力反馈">
+    <slot port="1" number="1" status="Alarm" waferId="WF-0101" />
+    <slot port="2" number="2" status="Ready" waferId="WF-0202" />
+  </sample>
+  <frame time="2026-12-01T16:00:01.600+08:00" direction="Receive" hex="01 83 04" error="true" note="压力响应异常" />
+  <frame time="2026-12-01T16:00:04.500+08:00" direction="Receive" hex="01 03 02 10 20" note="压力反馈恢复" />
+</yuiReplay>

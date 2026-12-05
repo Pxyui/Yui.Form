@@ -1,0 +1,16 @@
+# Yui.Forms 版本更新
+
+每个版本的说明按新增和修复整理。安装与接入见[使用手册](docs/UserGuide.md)。
+
+| 版本 | 更新说明 |
+| --- | --- |
+| 0.1.2 | [树表与普通表格、批量刷新、外部分页和流程诊断](docs/releases/0.1.2.md) |
+| 0.1.2-preview.4 | [候选版 · 树表增量更新、外部分页和流程诊断](docs/releases/0.1.2-preview.4.md) |
+| 0.1.2-preview.3 | [候选版 · 树表和普通表格、固定列、合并编辑](docs/releases/0.1.2-preview.3.md) |
+| 0.1.1 | [树表数据绑定和设计器配置](docs/releases/0.1.1.md) |
+| 0.1.0 | [首个正式版 · WinForms 工具箱和节点流程编辑器](docs/releases/0.1.0.md) |
+| 0.1.0-preview.10 | [外部分页、参数草稿与设备状态绑定](docs/releases/0.1.0-preview.10.md) |
+| 0.1.0-preview.9 | [设计器属性、等比缩放和字典接入](docs/releases/0.1.0-preview.9.md) |
+| 0.1.0-preview.5、0.1.0-preview.4 | 早期公开预览，归档包中没有独立发布备注。 |
+
+[NuGet 公开版本](https://www.nuget.org/packages/Yui.Forms/)
