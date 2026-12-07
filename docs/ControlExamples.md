@@ -503,3 +503,151 @@ var control = new YWaferView
     YRotationAngle = 90
 };
 ```
+
+## 导航与反馈
+
+### YTabControl
+
+**现代扁平选项卡**。支持 `Line`、`Card`、`Pill` 三种样式和 `Top` / `Left` 两种排列，支持深浅主题、红点/数量徽标与键盘导航。
+
+```csharp
+var tabs = new YTabControl { Dock = DockStyle.Fill, YTabStyle = YuiTabStyle.Line };
+tabs.SetTabs(new[]
+{
+    new YuiTabItem("monitor", "实时监控", monitorPanel),
+    new YuiTabItem("alarms", "未确认报警", alarmPanel, badgeText: "3", badgeSeverity: YuiSeverity.Error)
+});
+tabs.SetBadge("alarms", "5", YuiSeverity.Error);
+```
+
+### YNavMenu
+
+**可折叠侧边导航栏**。支持分组折叠、展开/窄栏切换（`YCollapsed`）、权限禁用态与徽标提示，适用于多工位上位机主框架。
+
+```csharp
+var nav = new YNavMenu { Dock = DockStyle.Left, YExpandedWidth = 200 };
+nav.SetItems(new[]
+{
+    new YuiNavItem("overview", "设备总览", "运行监控", "总"),
+    new YuiNavItem("alarms", "报警历史", "运行监控", "报", badgeText: "2"),
+    new YuiNavItem("motion", "伺服调试", "设备维护", "轴")
+});
+nav.SelectedItemChanged += (_, _) => SwitchPage(nav.SelectedKey);
+```
+
+### YToast
+
+**非阻塞消息提示条**。不抢焦点、不阻塞 UI 线程，支持自动堆叠、悬停暂停关闭，并自动同步宿主 `YForm` 的浅/深主题。
+
+```csharp
+YToast.Success(this, "配方已成功下发至腔室 A");
+YToast.Warning(this, "LP-02 载具门未锁紧", position: YuiToastPosition.TopRight);
+```
+
+### YDialog
+
+**主题化模态弹窗**。提供 `Alert`、`Confirm`、`ConfirmDanger`（支持强制关键字二次输入防误触）与 `Prompt`（支持密码与校验提示）。
+
+```csharp
+if (YDialog.ConfirmDanger(this, "将清空当前批次映射数据。", requireInput: "RESET"))
+{
+    ResetBatchMap();
+}
+```
+
+## 半导体晶圆图与料盘
+
+### YWaferMap
+
+**Die 级半导体晶圆图**。离屏位图缓存支持数万颗 Die 流畅缩放平移，内置 Bin 色表与良率统计、十字准星与 Shift 框选。
+
+```csharp
+var waferMap = new YWaferMap { Dock = DockStyle.Fill, YNotchAngle = 180 };
+waferMap.SetBins(new[]
+{
+    new YuiWaferBin(1, "PASS", Color.ForestGreen, isGood: true),
+    new YuiWaferBin(2, "NG", Color.Crimson)
+});
+waferMap.SetMap(24, 24, dies);
+waferMap.UpdateDie(10, 12, 1);
+```
+
+### YTrayMap
+
+**二维矩阵料盘图（JEDEC Tray / 治具盘）**。单 HWND 纯自绘，支持行列标头、蛇形/逐行拾放路径、当前光标高亮与拖拽框选。
+
+```csharp
+var tray = new YTrayMap { Dock = DockStyle.Fill, YPathOrder = YuiTrayPathOrder.Serpentine };
+tray.SetDimensions(8, 12);
+tray.FillState(YuiTrayCellState.Pending);
+tray.SetActiveCell(2, 4);
+```
+
+## 视觉视口与伺服点动
+
+### YVisionView
+
+**工业相机 / AOI 图像视口**。支持鼠标中心缩放、右键平移、实时像素坐标与灰度探测、矢量检测框叠加与矩形/圆形/旋转矩形交互式 ROI。
+
+```csharp
+var vision = new YVisionView
+{
+    Dock = DockStyle.Fill,
+    YShowRoi = true,
+    YRoiShape = YuiVisionRoiShape.RotatedRectangle,
+    YRoiAngle = 15f
+};
+vision.SetImage(cameraFrame, takeOwnership: true);
+vision.SetOverlays(new[]
+{
+    new YuiVisionOverlay("mark", new RectangleF(120, 80, 60, 60), YuiVisionOverlayKind.CrossMark, "Mark OK")
+});
+vision.RoiChanged += (_, e) => UpdateInspectionRoi(e.Bounds, e.Shape, e.Angle);
+```
+
+### YMotionJogPanel
+
+**伺服轴点动与回零控制面板**。集成使能、回零、清报警、限位灯、定长步进与连续点动，并在失焦、窗口失活、报警或限位时强制触发 `JogStopRequested`。
+
+```csharp
+var jog = new YMotionJogPanel { YAxisName = "X 轴", YUnit = "mm", YSpeedPercent = 30 };
+jog.UpdateFeedback(new YuiAxisFeedback(12.500, servoEnabled: true, homed: true));
+jog.JogStartRequested += (_, e) => motionCard.StartJog(e.Direction, e.SpeedPercent);
+jog.JogStopRequested += (_, _) => motionCard.StopAxis();
+```
+
+## 热工温区、真空仪表与触控键盘
+
+### YThermalZoneBar
+
+**多温区 SV/PV 偏差棒图**。支持 1~32 路温区，虚线标注设定值 SV，柱体按偏差自动切换正常/警戒/报警色。
+
+```csharp
+var zones = new YThermalZoneBar { Dock = DockStyle.Fill, YMinimum = 0, YMaximum = 300 };
+zones.SetZones(new[]
+{
+    new YuiThermalZone("z1", "Z1", 200, 199.8),
+    new YuiThermalZone("z2", "Z2", 240, 246.5)
+});
+zones.UpdateZone("z1", 200.2);
+```
+
+### YGauge
+
+**现代弧形仪表**。支持线性刻度和面向高真空腔室的对数（`log10`）刻度。
+
+```csharp
+var vacuum = new YGauge { YTitle = "主腔室真空度", YUnit = "Torr" };
+vacuum.SetRange(1e-7, 760d, logarithmic: true);
+vacuum.YWarningThreshold = 1e-3;
+vacuum.YAlarmThreshold = 1d;
+vacuum.YValue = 2.4e-5;
+```
+
+### YSoftKeypad
+
+**工控触摸屏数字键盘**。提供 4×4 大按键与范围/小数位校验，可一行代码挂载到 `YNumericUpDown`。
+
+```csharp
+YSoftKeypad.Edit(temperatureNumericUpDown, "设定目标温度", "°C");
+```
