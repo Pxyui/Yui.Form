@@ -14,12 +14,20 @@
 
 ### YFlowEditor
 
-从工具箱拖入流程编辑器，可编辑节点和连线、配置失败重试并播放离线动画。 [运行与接入](ApplicationExamples.md#节点流程示例)
+从工具箱拖入即可开箱即用的节点流程编辑器，内置顶部工具栏、可折叠节点库、实时属性检查器与缩放条，支持拖放/右键/拖线建节点、双击原地改名、蛇形排版、失败重试及离线动画播放。 [节点与接入指南](FlowGuide.md) · [业务示例](ApplicationExamples.md#节点流程示例)
 
-![YFlowEditor 节点流程画布](images/controls/YFlowEditor.png)
+![YFlowEditor 节点流程工作台](images/controls/YFlowEditor.png)
 
 - [图形节点工具栏、并行分流及双路汇合](images/controls/YuiFlowEditorOverview.png)
 - [判断失败后按次数重试](images/controls/YuiFlowEditorRetry.png)
+
+### YFlowMonitor
+
+与 `YFlowEditor` 配套的生产流程实时监控视图，内置状态胶囊、进度摘要、5 色图例与蛇形排版开关；自动区分未执行（灰）、已完成（绿）、执行中（蓝流光）、并行合流等待 `1/2`（黄）与故障（红），支持按 `ParameterKey` / PLC 步号跨线程更新。 [样式与接入指南](FlowGuide.md#3-yflowmonitor-生产流程监控视图)
+
+![YFlowMonitor 生产流程监控视图](images/controls/YFlowMonitor.png)
+
+- [正常执行样式](images/YFlowMonitorNormal.png) · [并行合流等待样式](images/YFlowMonitorWaiting.png) · [故障样式](images/YFlowMonitorFault.png) · [动态运行演示 (GIF)](images/YFlowMonitorDemo.gif)
 
 ## 窗体与基础控件
 

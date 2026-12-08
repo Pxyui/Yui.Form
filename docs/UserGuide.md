@@ -72,12 +72,22 @@ public sealed class DemoForm : YForm
 
 ## 3. YFlowEditor 节点流程编辑器
 
-1. 拖入 `YFlowEditor`，设置 `Dock = DockStyle.Fill` 与 `YShowEditorTools = true`，运行后点击 **编辑流程**。
-2. 添加开始、动作、判断、循环、分流/汇合与结束节点，连线后点击 **排版** 自动整理画布。
-3. 点击 **校验流程** 检查断线、环路与参数完整性，使用 **播放动画** 或单步走查离线验证。
-4. 通过 `SaveJson` / `LoadJson` 或 `SetDocument` 持久化版本化 JSON 配置。
+`YFlowEditor` 默认开启**内嵌工作台**（`YShowWorkbench = true`），拖入窗体并设置 `Dock = DockStyle.Fill` 即可开箱即用：
 
-完整接入（流程发布、设备反馈、单片取放与双片键合）见 [节点流程示例](ApplicationExamples.md#节点流程示例)。
+| 业务场景 | 推荐配置 |
+| --- | --- |
+| 开箱即用完整编辑 | 默认配置即可（内置顶部工具栏、左侧可折叠节点库、右侧实时属性检查器与右下角缩放条，窄窗自动折叠） |
+| 设备运行/只读监控 | `YReadOnly = true`（自动隐藏节点库与属性编辑面板，专注高亮执行状态与离线动画） |
+| 宿主自建外围壳子 | `YShowWorkbench = false`（退回纯净画布模式，按需单独控制 `YShowToolbar` / `YShowPalette` / `YShowInspector` / `YShowZoomBar`） |
+
+核心交互与快捷键：
+1. **新建与连线**：从左侧节点库单击添加或直接拖放到画布；也可**右键空白处**新建节点，或从空输出端口**拖线到空白处松手**弹出菜单自动创建并连接。
+2. **就地编辑**：**双击节点**或按 `F2` 原地改名；右侧属性检查器修改名称、延时、参数键、循环次数、配对节点与重试次数后**即时生效**。
+3. **画布操控**：`空格 + 左键` 或中键拖动画布，滚轮 / `Ctrl+±` / `Ctrl+0` 缩放，支持框选多选、`Delete` 批量删除、`Ctrl+C / Ctrl+V / Ctrl+D` 复制粘贴（保留组内连线）、`Ctrl+A` 全选与 `Ctrl+Z / Ctrl+Y` 撤销重做。
+4. **校验与持久化**：点击顶部 **排版** / **播放** 预览离线动画，通过 `SaveJson` / `LoadJson` 或 `SetDocument` 持久化版本化 JSON 配置。
+5. **生产运行监控（`YFlowMonitor`）**：拖入配套的 `YFlowMonitor` 加载同一份流程 JSON，在设备运行时调用 `MarkRunning / MarkCompleted / MarkWaiting / MarkFailed` 或 PLC 步号 `AdvanceTo` 即可自动渲染已走过（绿）、当前执行（蓝流光）、合流等待 `1/2`（黄）与故障（红），且内置跨线程安全。
+
+全部 10 种节点详解、监控器三态样式与颜色语义、3 种设备接入代码请见 [流程编排与生产监控指南](FlowGuide.md)；完整业务示范见 [节点流程示例](ApplicationExamples.md#节点流程示例)。
 
 ---
 

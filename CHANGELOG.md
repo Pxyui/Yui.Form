@@ -4,6 +4,7 @@
 
 | 版本 | 更新说明 |
 | --- | --- |
+| 0.2.1 | [YFlowEditor 开箱即用工作台、YFlowMonitor 生产流程监控视图与全库高精度去毛边抗锯齿](docs/releases/0.2.1.md) |
 | 0.2.0 | [半导体工艺与现代工控大版本：17 个新控件、Element Plus 弹窗统一与 Windows 实测优化](docs/releases/0.2.0.md) |
 | 0.1.3 | [性能优化、高频刷新减分配与双缓冲闪烁修复](docs/releases/0.1.3.md) |
 | 0.1.2 | [树表与普通表格、批量刷新、外部分页和流程诊断](docs/releases/0.1.2.md) |
