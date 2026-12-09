@@ -61,6 +61,9 @@ public sealed class MainForm : YForm
 ## 核心能力矩阵（70 个公开控件 + 服务组件）
 
 ### 1. 三层窗体/页面体系与 Element Plus 全套通用组件
+
+![Yui.Forms Element Plus 通用组件全家桶](docs/images/YuiElementShowcase.png)
+
 - **窗体与页面**：`YForm`（`System` DWM 主题标题栏 / `Custom` 自绘标题栏，支持嵌套自动去重）、`YPage`（菜单子页基类）、`YModalForm`（圆角弹窗基类，支持 `YShowFooter` 与 `ShowDialogOn`）。
 - **基础与表单**：`YButton`、`YTextBox`、`YSearchBox`、`YNumericUpDown`、`YSelectBox`、`YSwitch`、`YCheckBox`、`YRadioButton`、`YSegmented`、`YSlider`、`YDateRangePicker`、`YTimePicker`、`YColorPicker`（含 RGBA 透明预览）、`YCascader`、`YFilePicker`。
 - **数据、导航与反馈**：`YTreeGrid`、`YDataGridView`、`YPager`、`YTree`、`YTransfer`、`YSplitter`、`YTabControl`、`YNavMenu`、`YDropdown`、`YBreadcrumb`、`YSteps`、`YCollapse`、`YCard`、`YAlert`、`YTag`、`YBadge`、`YStatusBadge`、`YProgressBar`、`YDivider`、`YEmpty`、`YLoadingOverlay`、`YDrawer`、`YNotification`、`YTooltip`、`YDialog`、`YToast`。
