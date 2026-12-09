@@ -5,13 +5,14 @@
 ## 目录
 
 - [1. 安装与快速开始](#1-安装与快速开始)
-- [2. 主题、布局与线程规范](#2-主题布局与线程规范)
-- [3. YFlowEditor 节点流程编辑器](#3-yfloweditor-节点流程编辑器)
-- [4. YTreeGrid 树形与平面表格](#4-ytreegrid-树形与平面表格)
-- [5. 半导体工艺、地图与视觉运动控件](#5-半导体工艺地图与视觉运动控件)
-- [6. Element Plus 导航、触控键盘与分级权限](#6-element-plus-导航触控键盘与分级权限)
-- [7. 常见问题排查](#7-常见问题排查)
-- [8. 问题反馈与联系作者](#8-问题反馈与联系作者)
+- [2. 三层应用架构：YForm / YPage / YModalForm](#2-三层应用架构yform--ypage--ymodalform)
+- [3. 主题、布局与后台线程 Post* 规范](#3-主题布局与后台线程-post-规范)
+- [4. YFlowEditor 节点流程编辑器](#4-yfloweditor-节点流程编辑器)
+- [5. YTreeGrid 树形与平面表格](#5-ytreegrid-树形与平面表格)
+- [6. 半导体工艺、地图与视觉运动控件](#6-半导体工艺地图与视觉运动控件)
+- [7. Element Plus 全套通用组件、触控键盘与分级权限](#7-element-plus-全套通用组件触控键盘与分级权限)
+- [8. 常见问题排查](#8-常见问题排查)
+- [9. 问题反馈与联系作者](#9-问题反馈与联系作者)
 
 ---
 
@@ -61,7 +62,50 @@ public sealed class DemoForm : YForm
 
 ---
 
-## 2. 主题、布局与线程规范
+## 2. 三层应用架构：YForm / YPage / YModalForm
+
+`Yui.Forms 1.0.0` 提供了清晰的三层窗体/页面体系，覆盖主窗体、菜单切页与业务弹窗：
+
+| 角色 | 基类 | 适用场景 | 核心特性 |
+| --- | --- | --- | --- |
+| **主窗体外壳** | `YForm` | 软件主窗口 | `YChromeStyle = System`（Win10/11 DWM 主题标题栏）或 `Custom`（Element Plus 自绘标题栏、`YSubtitle`、`YShowThemeToggle`、Aero Snap、任务栏安全最大化）；`TopLevel = false` 嵌套时自动隐藏标题栏并同步父窗体主题 |
+| **菜单/Tab 子页** | `YPage` | 左侧菜单切换的业务页 | 基于 `UserControl` 零窗体句柄负担，自动继承主窗体主题；内置 `YShowHeader` / `YPageTitle` / `YPageSubtitle`、`OnPageEnter` / `OnPageLeave` 进出生命周期与 `ShowToast` |
+| **业务操作弹窗** | `YModalForm` | 新建/编辑/参数确认弹窗 | 可直接在 VS 设计器继承拖放；`DisplayRectangle` 自动避让 48px 标题栏与可选 56px 底部「取消/确定」栏（`YShowFooter` + `ConfirmClosing` 拦截校验）；`ShowDialogOn(owner)` 自动同步主题 |
+
+```csharp
+// 1) 业务子页：直接继承 YPage
+public sealed class RecipePage : YPage
+{
+    public RecipePage()
+    {
+        YShowHeader = true;
+        YPageTitle = "配方管理";
+        YPageSubtitle = "自动继承主窗体 Light / Dark 主题";
+        YPadding = new Padding(16);
+    }
+
+    protected override void OnPageEnter() => ShowToast("已进入配方管理页");
+}
+
+// 2) 业务弹窗：直接继承 YModalForm 并通过 ShowDialogOn 打开
+using var dlg = new YModalForm { Text = "新建配方", ClientSize = new Size(420, 260), YShowFooter = true };
+dlg.ConfirmClosing += (_, e) => { /* 校验失败时设 e.Cancel = true */ };
+if (dlg.ShowDialogOn(this) == DialogResult.OK)
+    ShowToast("保存成功", YuiToastKind.Success);
+```
+
+### 后台线程安全推送（`Post*` 全家桶）
+
+工业采集线程无需手写 `InvokeRequired` / `BeginInvoke`，以下高频组件内置跨线程安全推送：
+
+- `YLogView.Post(...)`、`YThermalZoneBar.PostZones(...)`、`YMotionJogPanel.PostFeedback(...)`
+- `YE84SignalPanel.PostPort(...)`、`YIoMonitor.PostState / PostStates(...)`、`YConnectionStatus.PostState(...)`
+- `YProgressBar.PostValue(...)`、`YStatusBadge.PostStatus(...)`、`YToast.Post(...)`、`YNotification.Post(...)`
+- `YFlowMonitor` 全部运行时状态方法、`YProcessCurveEditor.SetActualPoints`、`YVisionView.SetImage / SetOverlays`、`YGauge.SetValue`
+
+---
+
+## 3. 主题、布局与后台线程 Post* 规范
 
 - **深浅主题切换**：设置 `YForm.ThemeMode = YuiThemeMode.Dark` 或 `YuiThemeMode.Light`，窗体内所有 Yui.Forms 控件会自动同步配色，且自动兼容 Windows 高对比度模式。
 - **边距与布局**：优先使用 WinForms 原生 `TableLayoutPanel`、`Dock`、`Anchor` 进行自适应布局；控件级内/外边距统一通过设计器属性 `YPadding` 与 `YMargin` 调整。
@@ -166,10 +210,13 @@ authBar.LoginRequested += (_, _) =>
 | 现象 | 检查项 |
 | --- | --- |
 | 工具箱未出现 `Yui.Forms` 分组 | 确认窗体位于已引用 `Yui.Forms` 的 WinForms 项目中，重新生成后重启设计器标签页。 |
+| `YForm` 没显示副标题或主题切换按钮 | 将 `YForm.YChromeStyle` 设为 `Custom`（默认 `System` 使用 Windows 原生 DWM 标题栏）。 |
+| `YBadge` / `YTag` / `YCheckBox` 无法拉大 | 这类控件默认 `AutoSize = true` 紧贴内容；如需手动指定固定尺寸，将 `AutoSize` 设为 `false`。 |
+| `YAlert` 多行描述文字显示不全 | 开启 `YAutoHeight = true` 自动撑高；固定高度场景下控件会自动整行截断并在悬停时弹出完整文本气泡。 |
 | 表格填满容器但列宽未自适应 | `Dock = Fill` 控制外框；开启 `YAutoColumnWidth = true` 让列宽跟随容器。 |
-| 跨线程刷新抛出异常 | 请用 `BeginInvoke` 将后台采集回调切回 UI 线程再调用控件方法。 |
+| 跨线程刷新抛出异常 | 优先调用控件内置的 `Post*` 线程安全方法，或使用 `BeginInvoke` 切回 UI 线程。 |
 | 双击表格无法进入编辑 | 检查 `YAllowEditing = true`、目标列的 `Editable = true`，合并格需额外开启 `YAllowMergedCellEditing`。 |
-| 找不到手册中的新控件/属性 | 对照 [版本更新](../CHANGELOG.md) 核对项目当前安装的 NuGet 包版本是否为最新。 |
+| 找不到手册中的新控件/属性 | 对照 [版本更新](../CHANGELOG.md) 核对项目当前安装的 NuGet 包版本是否为 `1.0.0`。 |
 
 ---
 

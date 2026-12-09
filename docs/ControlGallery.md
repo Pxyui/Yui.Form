@@ -1,9 +1,10 @@
 # Yui.Forms 控件图鉴
 
-下图来自 Yui.Forms 0.2.0 的实际 WinForms 渲染。每个控件的用法链接会打开对应的 C# 示例。
+下图来自 Yui.Forms 1.0.0 的实际 WinForms 渲染（共 70 个公开控件）。每个控件的用法链接会打开对应的 C# 示例。
 
 - [节点流程](#节点流程)
 - [窗体与基础控件](#窗体与基础控件)
+- [Element Plus 1.0 全套通用组件](#element-plus-10-全套通用组件)
 - [数据展示与筛选](#数据展示与筛选)
 - [报警与通讯工序](#报警与通讯工序)
 - [上位机状态与料槽](#上位机状态与料槽)
@@ -328,3 +329,145 @@ Die 级晶圆图（离屏缓存、缩放平移、Bin 色表与良率统计） ·
 Element Plus 风格分级登录与提权验证弹窗（内置校验与触控全键盘入口） · [使用方法](ControlExamples.md#ylogindialog)
 
 ![YLoginDialog 登录与提权弹窗](images/controls/YLoginDialog.png)
+
+---
+
+## Element Plus 1.0 全套通用组件
+
+### YPage
+
+轻量级菜单/选项卡子页面基类（自动继承 `YForm` 主题、可选页头、内置 `PageEntered / PageLeft` 生命周期） · [使用方法](ControlExamples.md#ypage)
+
+![YPage 业务子页](images/controls/YPage.png)
+
+### YModalForm
+
+公开可设计器继承的 Element Plus 无边框圆角弹窗基类（自动避让标题栏与底部确认栏、`ShowDialogOn` 自动同步主题） · [使用方法](ControlExamples.md#ymodalform)
+
+![YModalForm 圆角弹窗](images/controls/YModalForm.png)
+
+### YCheckBox
+
+Element Plus 复选框（支持三态 `Indeterminate` 与 `YBorder` 卡片风格） · [使用方法](ControlExamples.md#ycheckbox)
+
+![YCheckBox 复选框](images/controls/YCheckBox.png)
+
+### YRadioButton
+
+Element Plus 单选框（同容器自动互斥、支持 `YGroupName` 分组与 `YBorder` 卡片风格） · [使用方法](ControlExamples.md#yradiobutton)
+
+![YRadioButton 单选框](images/controls/YRadioButton.png)
+
+### YSegmented
+
+Element Plus 分段控制器 · [使用方法](ControlExamples.md#ysegmented)
+
+![YSegmented 分段控制器](images/controls/YSegmented.png)
+
+### YSlider
+
+圆角滑块（步进吸附、离散刻度点与滚轮/键盘调节） · [使用方法](ControlExamples.md#yslider)
+
+![YSlider 滑块](images/controls/YSlider.png)
+
+### YAlert
+
+内联语义提示横幅（4 种语义色、多行 `YAutoHeight` 自动撑高与超长悬停全文气泡） · [使用方法](ControlExamples.md#yalert)
+
+![YAlert 提示横幅](images/controls/YAlert.png)
+
+### YDivider
+
+水平/垂直分割线（支持虚线与左/中/右嵌入标题） · [使用方法](ControlExamples.md#ydivider)
+
+![YDivider 分割线](images/controls/YDivider.png)
+
+### YTag
+
+5 种语义色 + Light/Dark/Plain 效果 + 胶囊圆角 + 可关闭标签 · [使用方法](ControlExamples.md#ytag)
+
+![YTag 标签](images/controls/YTag.png)
+
+### YCollapse
+
+手风琴/多开折叠面板 · [使用方法](ControlExamples.md#ycollapse)
+
+![YCollapse 折叠面板](images/controls/YCollapse.png)
+
+### YEmpty
+
+内置矢量空盒插画的空状态占位组件（带底部操作按钮槽） · [使用方法](ControlExamples.md#yempty)
+
+![YEmpty 空状态](images/controls/YEmpty.png)
+
+### YLoadingOverlay
+
+半透明旋转加载遮罩（由共享 `YuiAnimator` 驱动） · [使用方法](ControlExamples.md#yloadingoverlay)
+
+![YLoadingOverlay 加载遮罩](images/controls/YLoadingOverlay.png)
+
+### YBadge
+
+数字封顶（`99+`）与红点角标 · [使用方法](ControlExamples.md#ybadge)
+
+![YBadge 角标](images/controls/YBadge.png)
+
+### YDropdown
+
+全 7 种 `YVariant` 风格下拉操作菜单 · [使用方法](ControlExamples.md#ydropdown)
+
+![YDropdown 下拉操作菜单](images/controls/YDropdown.png)
+
+### YBreadcrumb
+
+面包屑路径导航 · [使用方法](ControlExamples.md#ybreadcrumb)
+
+![YBreadcrumb 面包屑](images/controls/YBreadcrumb.png)
+
+### YSteps
+
+横向步骤向导条（绿勾完成态 / 蓝高亮进行态 / 红错误态） · [使用方法](ControlExamples.md#ysteps)
+
+![YSteps 步骤条](images/controls/YSteps.png)
+
+### YTimePicker
+
+自绘 Element Plus 时/分/秒滚轮时间选择器 · [使用方法](ControlExamples.md#ytimepicker)
+
+![YTimePicker 时间选择器](images/controls/YTimePicker.png)
+
+### YColorPicker
+
+预设色板 + RGBA 滑块 + 棋盘格实时透明预览颜色选择器 · [使用方法](ControlExamples.md#ycolorpicker)
+
+![YColorPicker 颜色选择器](images/controls/YColorPicker.png)
+
+### YCascader
+
+自绘 Element Plus 多级联动级联选择器 · [使用方法](ControlExamples.md#ycascader)
+
+![YCascader 级联选择器](images/controls/YCascader.png)
+
+### YFilePicker
+
+桌面版 `el-upload` 虚线文件/文件夹拖放选择器 · [使用方法](ControlExamples.md#yfilepicker)
+
+![YFilePicker 文件选择器](images/controls/YFilePicker.png)
+
+### YTree
+
+轻量级父子三态级联复选树（内置关键字过滤） · [使用方法](ControlExamples.md#ytree)
+
+![YTree 轻量复选树](images/controls/YTree.png)
+
+### YTransfer
+
+左右双栏穿梭框（勾选计数 + 一键穿梭） · [使用方法](ControlExamples.md#ytransfer)
+
+![YTransfer 穿梭框](images/controls/YTransfer.png)
+
+### YSplitter
+
+现代扁平可拖动分栏容器 · [使用方法](ControlExamples.md#ysplitter)
+
+![YSplitter 现代分栏](images/controls/YSplitter.png)

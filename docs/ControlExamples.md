@@ -651,3 +651,204 @@ vacuum.YValue = 2.4e-5;
 ```csharp
 YSoftKeypad.Edit(temperatureNumericUpDown, "设定目标温度", "°C");
 ```
+
+
+---
+
+## Element Plus 1.0 全套通用组件示例
+
+### YPage
+
+```csharp
+var page = new YPage
+{
+    Dock = DockStyle.Fill,
+    YShowHeader = true,
+    YPageTitle = "工艺总览",
+    YPageSubtitle = "自动继承主窗体主题与进出生命周期",
+    YPadding = new Padding(16)
+};
+page.PageEntered += (_, _) => page.ShowToast("进入工艺总览页");
+```
+
+### YModalForm
+
+```csharp
+using var modal = new YModalForm
+{
+    Text = "编辑工艺参数",
+    ClientSize = new Size(420, 260),
+    YShowFooter = true,
+    YConfirmText = "保存配置"
+};
+modal.ConfirmClosing += (_, e) => { /* 校验失败设 e.Cancel = true */ };
+if (modal.ShowDialogOn(this) == DialogResult.OK)
+    YToast.Success(this, "配置已保存");
+```
+
+### YCheckBox
+
+```csharp
+var chk = new YCheckBox { Text = "启用自动对位", YChecked = true, YBorder = true, YThreeState = true };
+chk.CheckStateChanged += (_, _) => Text = chk.YCheckState.ToString();
+```
+
+### YRadioButton
+
+```csharp
+var r1 = new YRadioButton { Text = "单步模式", YGroupName = "mode", YChecked = true };
+var r2 = new YRadioButton { Text = "连续模式", YGroupName = "mode", YBorder = true };
+```
+
+### YSegmented
+
+```csharp
+var seg = new YSegmented { YItems = ["日常", "维护", "工程"], YSelectedIndex = 0 };
+seg.SelectedIndexChanged += (_, _) => YToast.Info(this, $"已切换至：{seg.SelectedValue}");
+```
+
+### YSlider
+
+```csharp
+var slider = new YSlider { YMinimum = 0, YMaximum = 100, YStep = 10, YValue = 60, YShowStops = true };
+slider.ValueChanged += (_, _) => Text = $"设定值：{slider.YValue}%";
+```
+
+### YAlert
+
+```csharp
+var alert = new YAlert
+{
+    Dock = DockStyle.Top,
+    YAutoHeight = true,
+    YType = YuiAlertType.Success,
+    YTitle = "工艺参数校验通过",
+    YDescription = "所有温区与真空联锁均在设定范围内，\r\n可以安全启动批次生产。"
+};
+```
+
+### YDivider
+
+```csharp
+var divider = new YDivider { Dock = DockStyle.Top, Text = "基础参数", YContentPosition = YuiDividerContentPosition.Left, YDashed = true };
+```
+
+### YTag
+
+```csharp
+var tag = new YTag { Text = "键合腔 CH-A", YType = YuiTagType.Success, YRound = true, YClosable = true };
+tag.Closed += (_, _) => YToast.Info(this, "标签已关闭");
+```
+
+### YCollapse
+
+```csharp
+var collapse = new YCollapse { Dock = DockStyle.Fill, YAccordion = true };
+collapse.SetItems([
+    new YuiCollapseItem("p1", "温区设定", "1~4 温区目标 265°C，偏差容限 ±1.5°C。", expanded: true),
+    new YuiCollapseItem("p2", "真空联锁", "高真空阈值 5E-5 Torr，低于阈值允许加热。")
+]);
+```
+
+### YEmpty
+
+```csharp
+var empty = new YEmpty { Dock = DockStyle.Fill, YDescription = "暂无历史报警", YActionText = "重新查询" };
+empty.ActionClick += (_, _) => YToast.Info(this, "正在刷新...");
+```
+
+### YLoadingOverlay
+
+```csharp
+var loading = new YLoadingOverlay { Dock = DockStyle.Fill, YLoading = true, YText = "正在同步 PLC 寄存器..." };
+```
+
+### YBadge
+
+```csharp
+var badge = new YBadge { YValue = 128, YMax = 99, YType = YuiTagType.Danger };
+```
+
+### YDrawer / YNotification / YTooltip
+
+```csharp
+// 侧边抽屉
+using var body = new Label { Text = "抽屉内容区", Dock = DockStyle.Fill };
+YDrawer.Show(this, "腔室参数抽屉", body, YuiDrawerDirection.Right, drawerSize: 360);
+
+// 堆叠通知卡片（支持后台线程 Post）
+YNotification.Post(this, "批次完成", "LOT-2604 全部 25 片已完成键合。", YuiAlertType.Success);
+
+// 圆角气泡提示
+YTooltip.SetTip(myButton, "点击下发工艺配方至设备");
+```
+
+### YDropdown
+
+```csharp
+var dropdown = new YDropdown { Text = "批量操作", YVariant = YuiButtonVariant.Primary, YItems = ["导出配置", "恢复默认", "清空"] };
+dropdown.ItemClicked += (_, e) => YToast.Info(this, $"执行：{e.Text}");
+```
+
+### YBreadcrumb
+
+```csharp
+var breadcrumb = new YBreadcrumb { YItems = ["首页", "工艺配置", "腔室 A"], YSeparator = "/" };
+breadcrumb.ItemClicked += (_, e) => YToast.Info(this, $"跳转到：{e.Text}");
+```
+
+### YSteps
+
+```csharp
+var steps = new YSteps { Dock = DockStyle.Top, YSteps = ["载片准备", "真空抽气", "工艺键合", "冷却出片"], YActiveStep = 2 };
+```
+
+### YTimePicker
+
+```csharp
+var timePicker = new YTimePicker { YValue = new TimeSpan(9, 30, 0), YShowSeconds = true };
+timePicker.ValueChanged += (_, _) => Text = timePicker.YValue.ToString();
+```
+
+### YColorPicker
+
+```csharp
+var colorPicker = new YColorPicker { YColor = Color.FromArgb(64, 158, 255), YShowAlpha = true };
+colorPicker.ColorChanged += (_, _) => BackColor = colorPicker.YColor;
+```
+
+### YCascader
+
+```csharp
+var cascader = new YCascader { Width = 260 };
+cascader.SelectionChanged += (_, _) => YToast.Info(this, cascader.YSelectedPath);
+```
+
+### YFilePicker
+
+```csharp
+var filePicker = new YFilePicker { Dock = DockStyle.Top, YFilter = "配方文件 (*.json)|*.json|所有文件 (*.*)|*.*" };
+filePicker.FilesSelected += (_, _) => YToast.Success(this, $"已选择：{filePicker.YSelectedPath}");
+```
+
+### YTree
+
+```csharp
+var tree = new YTree { Dock = DockStyle.Fill, YShowCheckBox = true };
+tree.YFilterText = "配方";
+```
+
+### YTransfer
+
+```csharp
+var transfer = new YTransfer { Dock = DockStyle.Fill, YLeftTitle = "待选通道", YRightTitle = "已启用通道" };
+transfer.TransferChanged += (_, _) => YToast.Info(this, $"已选 {transfer.GetSelectedKeys().Count} 路");
+```
+
+### YSplitter
+
+```csharp
+var splitter = new YSplitter { Dock = DockStyle.Fill, YOrientation = Orientation.Vertical, YSplitterDistance = 240 };
+splitter.Panel1.Controls.Add(new YTree { Dock = DockStyle.Fill });
+splitter.Panel2.Controls.Add(new YTransfer { Dock = DockStyle.Fill });
+```
